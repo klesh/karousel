@@ -350,6 +350,12 @@ class Actions {
     };
 
     public readonly gridScrollFocused = (cm: ClientManager, dm: DesktopManager, window: Window, column: Column, grid: Grid) => {
+        if (this.config.centralizeWidth !== null) {
+            const tilingArea = grid.desktop.tilingArea;
+            const desiredWidth = this.config.centralizeWidth(tilingArea.width);
+            column.setWidth(desiredWidth, true);
+        }
+
         const scrollAmount = Range.minus(column, grid.desktop.getCurrentVisibleRange());
         if (scrollAmount !== 0) {
             grid.desktop.adjustScroll(scrollAmount, true);
@@ -475,6 +481,7 @@ namespace Actions {
             prev: (currentWidth: number, minWidth: number, maxWidth: number) => number
         };
         columnResizer: ColumnResizer;
+        centralizeWidth: ((maxWidth: number) => number) | null;
     }
 
     export interface ColumnResizer {

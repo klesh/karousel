@@ -24,10 +24,18 @@ class World {
             log("failed to parse presetWidths:", error);
         }
 
+        let centralizeWidthParser: ((maxWidth: number) => number) | null = null;
+        try {
+            centralizeWidthParser = World.parseCentralizeWidth(config.centralizeWidth) ?? null;
+        } catch (error: any) {
+            centralizeWidthParser = null;
+        }
+
         this.shortcutActions = registerKeyBindings(this, {
             manualScrollStep: config.manualScrollStep,
             presetWidths: presetWidths,
             columnResizer: config.scrollingCentered ? new RawResizer(presetWidths) : new ContextualResizer(presetWidths),
+            centralizeWidth: centralizeWidthParser,
         });
 
         this.screenResizedDelayer = new Delayer(1000, () => {
@@ -178,5 +186,45 @@ class World {
 
     public onScreenResized() {
         this.screenResizedDelayer.run();
+    }
+
+    private static parseCentralizeWidth(widthStr: string): ((maxWidth: number) => number) | null {
+        widthStr = widthStr.trim();
+
+        if (widthStr === "") {
+            return null;
+        }
+
+        // Try parsing as pixels (e.g., "1920px")
+        if (widthStr.endsWith("px")) {
+            const numStr = widthStr.substring(0, widthStr.length - 2).trim();
+            const width = Number(numStr);
+            if (!isNaN(width) && width > 0) {
+                return () => Math.floor(width);
+            }
+        }
+
+        // Try parsing as percentage (e.g., "50%")
+        if (widthStr.endsWith("%")) {
+            const numStr = widthStr.substring(0, widthStr.length - 1).trim();
+            const percentage = Number(numStr);
+            if (!isNaN(percentage) && percentage > 0) {
+                return (maxWidth: number) => Math.floor(maxWidth * (percentage / 100.0));
+            }
+        }
+
+        // Try parsing as plain number (treated as percentage, e.g., "0.5" = 50%)
+        const num = Number(widthStr);
+        if (!isNaN(num) && num > 0) {
+            if (num > 1) {
+                // Treat as pixels
+                return () => Math.floor(num);
+            } else {
+                // Treat as ratio
+                return (maxWidth: number) => Math.floor(maxWidth * num);
+            }
+        }
+
+        return null;
     }
 }

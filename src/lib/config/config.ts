@@ -9,6 +9,7 @@ interface Config {
     stackOffsetY: number;
     manualScrollStep: number;
     presetWidths: string;
+    centralizeWidth: string;
     offScreenOpacity: number;
     untileOnDrag: boolean;
     cursorFollowsFocus: boolean;

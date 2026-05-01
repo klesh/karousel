@@ -63,7 +63,7 @@ Here's the default ones:
 | Meta+Ctrl+X              | Equalize widths of visible columns                                                                                             |
 | Meta+Ctrl+A              | Squeeze left column onto the screen (Clashes with default KDE shortcuts, may require manual remapping)                         |
 | Meta+Ctrl+D              | Squeeze right column onto the screen                                                                                           |
-| Meta+Alt+Return          | Center focused window (Scrolls so that the focused window is centered in the screen)                                           |
+| Meta+Alt+Return          | Center focused window (Scrolls and optionally resizes if centralizeWidth is configured)                                       |
 | Meta+Alt+A               | Scroll one column to the left                                                                                                  |
 | Meta+Alt+D               | Scroll one column to the right                                                                                                 |
 | Meta+Alt+PgUp            | Scroll left                                                                                                                    |
@@ -76,3 +76,4 @@ Here's the default ones:
 | Meta+Ctrl+Shift+[N]      | Move column to position N (Requires manual remapping according to your keyboard layout, e.g. Meta+Ctrl+Shift+1 -> Meta+Ctrl+!) |
 | Meta+Ctrl+Shift+F[N]     | Move column to desktop N                                                                                                       |
 | Meta+Ctrl+Shift+Alt+F[N] | Move this and all following columns to desktop N                                                                               |
+

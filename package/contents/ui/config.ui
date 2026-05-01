@@ -430,13 +430,31 @@
                             </item>
 
                             <item row="11" column="0">
+                                <widget class="QLabel" name="label_centralizeWidth">
+                                    <property name="text">
+                                        <string>Centered window width:</string>
+                                    </property>
+                                    <property name="toolTip">
+                                        <string>Optional width for the Center focused window shortcut. Leave empty to only scroll without resizing. Supported formats: "80%", "1920px", "0.8".</string>
+                                    </property>
+                                </widget>
+                            </item>
+                            <item row="11" column="1">
+                                <widget class="QLineEdit" name="kcfg_centralizeWidth">
+                                    <property name="toolTip">
+                                        <string>Optional width for centered focused windows. Leave empty to disable resizing.</string>
+                                    </property>
+                                </widget>
+                            </item>
+
+                            <item row="12" column="0">
                                 <widget class="QLabel" name="label_offScreenOpacity">
                                     <property name="text">
                                         <string>Obscured window opacity:</string>
                                     </property>
                                 </widget>
                             </item>
-                            <item row="11" column="1">
+                            <item row="12" column="1">
                                 <widget class="QSpinBox" name="kcfg_offScreenOpacity">
                                     <property name="suffix">
                                         <string> %</string>

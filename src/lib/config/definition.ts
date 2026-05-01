@@ -110,6 +110,11 @@ const configDef = [
         default: "50%, 100%",
     },
     {
+        name: "centralizeWidth",
+        type: "String",
+        default: "",
+    },
+    {
         name: "offScreenOpacity",
         type: "UInt",
         default: 100,
