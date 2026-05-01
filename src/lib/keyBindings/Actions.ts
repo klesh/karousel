@@ -211,6 +211,14 @@ class Actions {
         column.setWidth(nextWidth, true);
     };
 
+    public readonly columnWidthPreset = (presetIndex: number, cm: ClientManager, dm: DesktopManager, window: Window, column: Column, grid: Grid) => {
+        const width = this.config.presetWidths.getNth(presetIndex, column.getMinWidth(), column.getMaxWidth());
+        if (width === undefined) {
+            return;
+        }
+        column.setWidth(width, true);
+    };
+
     public readonly columnsWidthEqualize = (cm: ClientManager, dm: DesktopManager) => {
         const desktop = dm.getCurrentDesktop();
         if (desktop === undefined) {
@@ -479,6 +487,7 @@ namespace Actions {
         presetWidths: {
             next: (currentWidth: number, minWidth: number, maxWidth: number) => number;
             prev: (currentWidth: number, minWidth: number, maxWidth: number) => number
+            getNth: (index: number, minWidth: number, maxWidth: number) => number | undefined;
         };
         columnResizer: ColumnResizer;
         centralizeWidth: ((maxWidth: number) => number) | null;

@@ -16,6 +16,7 @@ class World {
             next: (currentWidth: number, minWidth: number, maxWidth: number) => currentWidth,
             prev: (currentWidth: number, minWidth: number, maxWidth: number) => currentWidth,
             getWidths: (minWidth: number, maxWidth: number): number[] => [],
+            getNth: (index: number, minWidth: number, maxWidth: number): number | undefined => undefined,
         };
         try {
             presetWidths = new PresetWidths(config.presetWidths, config.gapsInnerHorizontal);

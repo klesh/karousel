@@ -230,3 +230,36 @@ tests.register("Preset Widths fill screen non-uniform", 1, () => {
     Assert.rect(clientWide.getActualFrameGeometry(), left3, tilingArea.y, halfWidth, height);
     Assert.equal(rectRight(clientWide.getActualFrameGeometry()), rectRight(tilingArea));
 });
+
+tests.register("Preset Widths nth shortcut", 1, () => {
+    const config = getDefaultConfig();
+    config.presetWidths = "500px, 250px, 100px, 50%";
+    const { qtMock, workspaceMock, world } = init(config);
+
+    const maxWidth = tilingArea.width;
+    const halfWidth = maxWidth/2 - config.gapsInnerHorizontal/2;
+
+    function getRect(columnWidth: number) {
+        return new MockQmlRect(
+            tilingArea.x + (tilingArea.width - columnWidth) / 2,
+            tilingArea.y,
+            columnWidth,
+            tilingArea.height,
+        );
+    }
+
+    const [kwinClient] = workspaceMock.createClientsWithWidths(300);
+    Assert.equalRects(kwinClient.getActualFrameGeometry(), getRect(300));
+
+    qtMock.fireShortcut("karousel-column-width-preset-1");
+    Assert.equalRects(kwinClient.getActualFrameGeometry(), getRect(500));
+
+    qtMock.fireShortcut("karousel-column-width-preset-2");
+    Assert.equalRects(kwinClient.getActualFrameGeometry(), getRect(250));
+
+    qtMock.fireShortcut("karousel-column-width-preset-4");
+    Assert.equalRects(kwinClient.getActualFrameGeometry(), getRect(halfWidth));
+
+    qtMock.fireShortcut("karousel-column-width-preset-7");
+    Assert.equalRects(kwinClient.getActualFrameGeometry(), getRect(halfWidth));
+});

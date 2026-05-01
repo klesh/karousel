@@ -23,6 +23,13 @@ class PresetWidths {
         return uniq(widths);
     }
 
+    public getNth(index: number, minWidth: number, maxWidth: number) {
+        if (index < 0 || index >= this.presets.length) {
+            return undefined;
+        }
+        return clamp(this.presets[index](maxWidth), minWidth, maxWidth);
+    }
+
     private static parsePresetWidths(presetWidths: string, spacing: number): ((maxWidth: number) => number)[] {
         function getRatioFunction(ratio: number) {
             return (maxWidth: number) => Math.floor((maxWidth + spacing) * ratio - spacing);

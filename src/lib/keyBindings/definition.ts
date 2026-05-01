@@ -279,5 +279,13 @@ function getNumKeyBindings(world: World, actions: Actions): NumKeyBinding[] {
             fKeys: true,
             action: (i: number) => world.doIfTiledFocused(actions.tailMoveToDesktop.partial(i)),
         },
+        {
+            name: "column-width-preset-{}",
+            description: "Resize focused window to preset width {}",
+            comment: "Uses the Nth value from presetWidths",
+            defaultModifiers: "Meta+Alt",
+            fKeys: false,
+            action: (i: number) => world.doIfTiledFocused(actions.columnWidthPreset.partial(i)),
+        },
     ];
 }
