@@ -12,6 +12,10 @@ namespace ClientState {
             const column = new Column(grid, grid.getLastFocusedColumn() ?? grid.getLastColumn());
             const window = new Window(client, column);
 
+            // Keep pinnedOutput set only while the window is tiled so DesktopManager can resolve
+            // the desktop by output in multi-monitor setups.
+            client.kwinClient.pinnedOutput = window.column.grid.desktop.output;
+
             this.window = window;
             this.signalManager = Tiled.initSignalManager(world, window, grid.config);
         }
@@ -23,6 +27,9 @@ namespace ClientState {
             const grid = window.column.grid;
             const client = window.client;
             window.destroy(passFocus);
+
+            // The output pin is only needed while tiled.
+            client.kwinClient.pinnedOutput = null;
 
             Tiled.restoreClientAfterTiling(client, grid.config, this.defaultState, grid.desktop.clientArea);
         }
@@ -212,6 +219,10 @@ namespace ClientState {
                 // window already on the given grid
                 return;
             }
+
+            // Multi-desktop support: when moving a window to a different desktop,
+            // update its output pin to match the new desktop's output.
+            window.client.kwinClient.pinnedOutput = grid.desktop.output;
 
             const newColumn = new Column(grid, grid.getLastFocusedColumn() ?? grid.getLastColumn());
             const passFocus = window.isFocused() ? FocusPassing.Type.OnUnfocus : FocusPassing.Type.None;
