@@ -12,7 +12,9 @@ class Desktop {
         public readonly kwinDesktop: KwinDesktop,
         private readonly pinManager: PinManager,
         private readonly config: Desktop.Config,
-        private readonly getScreen: () => Output,
+        // This Desktop is bound to a specific output (e.g., a monitor/display).
+        // When a window is tiled on this desktop, it gets pinned to this output to support multi-monitor setups.
+        public readonly output: Output,
         layoutConfig: LayoutConfig,
         focusPasser: FocusPassing.Passer,
     ) {
@@ -22,12 +24,12 @@ class Desktop {
         this.dirtyScroll = true;
         this.dirtyPins = true;
         this.grid = new Grid(this, layoutConfig, focusPasser);
-        this.clientArea = Desktop.getClientArea(this.getScreen(), kwinDesktop);
+        this.clientArea = Desktop.getClientArea(this.output, kwinDesktop);
         this.tilingArea = Desktop.getTilingArea(this.clientArea, kwinDesktop, pinManager, config);
     }
 
     private updateArea() {
-        const newClientArea = Desktop.getClientArea(this.getScreen(), this.kwinDesktop);
+        const newClientArea = Desktop.getClientArea(this.output, this.kwinDesktop);
         if (rectEquals(newClientArea, this.clientArea) && !this.dirtyPins) {
             return;
         }
