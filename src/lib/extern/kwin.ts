@@ -49,7 +49,15 @@ const enum MaximizedMode {
 }
 
 interface Tile { __brand: "Tile" }
-interface Output { __brand: "Output" }
+interface Output {
+    __brand: "Output";
+    readonly geometry: Readonly<QmlRect>;
+    readonly devicePixelRatio: number;
+    readonly name: string;
+    readonly manufacturer: string;
+    readonly model: string;
+    readonly serialNumber: string;
+}
 
 interface KwinClient {
     __brand: "KwinClient";
@@ -79,6 +87,7 @@ interface KwinClient {
     keepAbove: boolean;
     keepBelow: boolean;
     minimized: boolean;
+    pinnedOutput: Output|null;
     frameGeometry: QmlRect;
     desktops: KwinDesktop[]; // empty array means all desktops
     tile: Tile|null;

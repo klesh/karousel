@@ -10,7 +10,15 @@ class MockKwinClient {
     public resize = false;
     public readonly fullScreenable: boolean = true;
     public readonly maximizable: boolean = true;
-    public readonly output: Output = { __brand: "Output" };
+    public readonly output: Output = {
+        __brand: "Output",
+        geometry: screen,
+        devicePixelRatio: 1,
+        name: "Mock Screen",
+        manufacturer: "Mock",
+        model: "Model",
+        serialNumber: "screen-1",
+    };
     public resourceClass = "app";
     public readonly dock: boolean = false;
     public readonly normalWindow: boolean = true;
@@ -25,6 +33,7 @@ class MockKwinClient {
     public skipSwitcher = false;
     public keepAbove = false;
     public keepBelow = false;
+    public pinnedOutput: Output|null = null;
     private _minimized = false;
     private _desktops: KwinDesktop[] = [];
     private _tile: Tile|null = null;
