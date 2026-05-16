@@ -41,7 +41,8 @@ class World {
             centralizeWidth: centralizeWidthParser,
         });
 
-        this.screenResizedDelayer = new Delayer(1000, () => {
+        this.screenResizedDelayer = new Delayer(3000, () => {
+            this.desktopManager.updateScreens();
             // this delay ensures that docks are taken into account by `Workspace.clientArea`
             for (const desktop of this.desktopManager.getAllDesktops()) {
                 desktop.onLayoutChanged();
@@ -109,11 +110,24 @@ class World {
     }
 
     private update() {
-        const currentDesktop = this.desktopManager.getCurrentDesktop();
-        if (currentDesktop !== undefined) {
-            currentDesktop.arrange();
+        // In multi-monitor setups, the same activity/virtual desktop can have a Desktop per output.
+        let hasArrangedDesktop = false;
+        let totalDesktop = 0;
+        for (const desktop of this.desktopManager.getDesktops([Workspace.currentActivity], [Workspace.currentDesktop])) {
+            totalDesktop += 1;
+            if (!World.isOutputValid(desktop.output)) {
+                continue;
+            }
+            desktop.arrange();
+            hasArrangedDesktop = true;
+        }
+        if (hasArrangedDesktop) {
             this.moveCursorToFocus();
         }
+    }
+
+    private static isOutputValid(output: Output) {
+        return output.geometry && output.geometry.width && output.geometry.height;
     }
 
     private moveCursorToFocus() {

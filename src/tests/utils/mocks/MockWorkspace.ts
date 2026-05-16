@@ -16,6 +16,17 @@ class MockWorkspace {
         model: "Model",
         serialNumber: "screen-1",
     };
+    readonly screens: Output[] = [
+        {
+            __brand: "Output",
+            geometry: screen,
+            devicePixelRatio: 1,
+            name: "Mock Screen",
+            manufacturer: "Mock",
+            model: "Model",
+            serialNumber: "screen-1",
+        },
+    ];
     public readonly windows: MockKwinClient[] = [];
     public cursorPos = new MockQmlPoint(0, 0);
 

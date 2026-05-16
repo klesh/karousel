@@ -27,6 +27,8 @@ class Column {
             for (const window of this.windows.iterator()) {
                 window.client.kwinClient.desktops = [targetGrid.desktop.kwinDesktop];
             }
+            // desktop might be in another screen
+            this.resizeWindows();
         }
     }
 
@@ -182,6 +184,7 @@ class Column {
             window.height = windowHeight;
             remainingPixels -= windowHeight;
             remainingWindows--;
+            window.client.kwinClient.pinnedOutput = this.grid.desktop.output; // incase column was moved to another screen
         }
         // TODO: respect min height
 

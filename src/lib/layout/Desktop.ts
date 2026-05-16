@@ -14,7 +14,8 @@ class Desktop {
         private readonly config: Desktop.Config,
         // This Desktop is bound to a specific output (e.g., a monitor/display).
         // When a window is tiled on this desktop, it gets pinned to this output to support multi-monitor setups.
-        public readonly output: Output,
+        public output: Output,
+        public readonly desktopKey: string,
         layoutConfig: LayoutConfig,
         focusPasser: FocusPassing.Passer,
     ) {
@@ -58,6 +59,11 @@ class Desktop {
             right - left,
             bottom - top,
         );
+    }
+
+    public updateOutput(output: Output) {
+        this.output = output;
+        this.updateArea();
     }
 
     public scrollIntoView(range: Range) {

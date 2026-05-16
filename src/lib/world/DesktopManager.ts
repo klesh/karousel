@@ -1,5 +1,5 @@
 class DesktopManager {
-    private readonly desktops: Map<string, Desktop>; // key is activityId|desktopId
+    private readonly desktops: Map<string, Desktop>; // key is activityId|desktopId|outputKey
     private selectedScreen: Output;
     private kwinActivities: Set<string>;
     private kwinDesktops: Set<KwinDesktop>;
@@ -20,16 +20,16 @@ class DesktopManager {
         this.kwinDesktops = new Set(Workspace.desktops);
     }
 
-    public getDesktop(activity: string, kwinDesktop: KwinDesktop) {
+    public getDesktop(activity: string, kwinDesktop: KwinDesktop, output: Output = this.selectedScreen) {
         if (!this.desktopFilter.shouldWorkOnDesktop(kwinDesktop)) {
             return undefined;
         }
-        const desktopKey = DesktopManager.getDesktopKey(activity, kwinDesktop);
+        const desktopKey = DesktopManager.getDesktopKey(activity, kwinDesktop, output);
         const desktop = this.desktops.get(desktopKey);
         if (desktop !== undefined) {
             return desktop;
         } else {
-            return this.addDesktop(activity, kwinDesktop);
+            return this.addDesktop(activity, kwinDesktop, output, desktopKey);
         }
     }
 
@@ -45,16 +45,16 @@ class DesktopManager {
         if (kwinClient.activities.length !== 1 || kwinClient.desktops.length !== 1) {
             return undefined;
         }
-        return this.getDesktop(kwinClient.activities[0], kwinClient.desktops[0]);
+        return this.getDesktop(kwinClient.activities[0], kwinClient.desktops[0], kwinClient.pinnedOutput || kwinClient.output);
     }
 
-    private addDesktop(activity: string, kwinDesktop: KwinDesktop) {
-        const desktopKey = DesktopManager.getDesktopKey(activity, kwinDesktop);
+    private addDesktop(activity: string, kwinDesktop: KwinDesktop, output: Output, desktopKey: string) {
         const desktop = new Desktop(
             kwinDesktop,
             this.pinManager,
             this.config,
-            () => this.selectedScreen,
+            output,
+            desktopKey,
             this.layoutConfig,
             this.focusPasser,
         );
@@ -62,8 +62,76 @@ class DesktopManager {
         return desktop;
     }
 
-    private static getDesktopKey(activity: string, kwinDesktop: KwinDesktop) {
-        return activity + "|" + kwinDesktop.id;
+    private static getDesktopKey(activity: string, kwinDesktop: KwinDesktop, output: Output) {
+        return activity + "|" + kwinDesktop.id + "|" + DesktopManager.getOutputKey(output);
+    }
+
+    private static getOutputKey(output: Output): string {
+        const geometry = output.geometry;
+        return [
+            output.manufacturer,
+            output.model,
+            output.name,
+        ].join("-");
+    }
+
+    private static getDesktopKeyPrefix(activity: string, kwinDesktop: KwinDesktop) {
+        return activity + "|" + kwinDesktop.id + "|";
+    }
+
+    public updateScreens() {
+        log("updateScreens");
+        const availableOutputs = new Map<string, Output>();
+        for (const screen of Workspace.screens) {
+            availableOutputs.set(DesktopManager.getOutputKey(screen), screen);
+        }
+        const invalidDesktops: Desktop[] = [];
+
+        // deal with sleep/resume
+        for (const desktop of this.getAllDesktops()) {
+            let found = false;
+            for (const [outputKey, output] of availableOutputs) {
+                if (desktop.desktopKey.endsWith(outputKey)) {
+                    desktop.updateOutput(output);
+                    found = true;
+                    if (desktop.boarded) {
+                        desktop.unboard();
+                    }
+                    break;
+                }
+            }
+            if (found) {
+                log("updated output instance for desktop ", desktop.desktopKey);
+            } else {
+                log("invalid desktop", desktop.desktopKey);
+                invalidDesktops.push(desktop);
+            }
+        }
+
+        if (invalidDesktops.length === 0 || availableOutputs.size === 0) {
+            return;
+        }
+
+        const selectedOutputKey = DesktopManager.getOutputKey(this.selectedScreen);
+        const fallbackOutput = availableOutputs.values().next().value as Output;
+        const targetOutput = availableOutputs.get(selectedOutputKey) ?? fallbackOutput;
+
+        // merge desktops with invalid output to their respected desktop of the selected output
+        for (const invalidDesktop of invalidDesktops) {
+            const [activity, kwinDesktopId] = invalidDesktop.desktopKey.split("|", 3);
+            const kwinDesktop = invalidDesktop.kwinDesktop;
+            if (kwinDesktop.id !== kwinDesktopId) {
+                log("desktop key mismatch while merging invalid output desktop", invalidDesktop.desktopKey);
+            }
+
+            const targetDesktop = this.getDesktop(activity, kwinDesktop, targetOutput);
+            if (targetDesktop === undefined || targetDesktop === invalidDesktop) {
+                continue;
+            }
+
+            log("merging invalid output desktop", invalidDesktop.desktopKey, "->", targetDesktop.desktopKey);
+            invalidDesktop.board(targetDesktop);
+        }
     }
 
     public updateActivities() {
@@ -103,11 +171,12 @@ class DesktopManager {
     }
 
     private destroyDesktop(activity: string, kwinDesktop: KwinDesktop) {
-        const desktopKey = DesktopManager.getDesktopKey(activity, kwinDesktop);
-        const desktop = this.desktops.get(desktopKey);
-        if (desktop !== undefined) {
-            desktop.destroy();
-            this.desktops.delete(desktopKey);
+        const desktopKeyPrefix = DesktopManager.getDesktopKeyPrefix(activity, kwinDesktop);
+        for (const [desktopKey, desktop] of this.desktops) {
+            if (desktopKey.startsWith(desktopKeyPrefix)) {
+                desktop.destroy();
+                this.desktops.delete(desktopKey);
+            }
         }
     }
 
@@ -134,10 +203,11 @@ class DesktopManager {
         const matchedDesktops = kwinDesktops.length > 0 ? kwinDesktops : this.kwinDesktops.keys();
         for (const matchedActivity of matchedActivities) {
             for (const matchedDesktop of matchedDesktops) {
-                const desktopKey = DesktopManager.getDesktopKey(matchedActivity, matchedDesktop);
-                const desktop = this.desktops.get(desktopKey);
-                if (desktop !== undefined) {
-                    yield desktop;
+                const desktopKeyPrefix = DesktopManager.getDesktopKeyPrefix(matchedActivity, matchedDesktop);
+                for (const [desktopKey, desktop] of this.desktops) {
+                    if (desktopKey.startsWith(desktopKeyPrefix)) {
+                        yield desktop;
+                    }
                 }
             }
         }
