@@ -13,6 +13,7 @@ interface Config {
     offScreenOpacity: number;
     untileOnDrag: boolean;
     cursorFollowsFocus: boolean;
+    cursorCenterOnFocus: boolean;
     stackColumnsByDefault: boolean;
     resizeNeighborColumn: boolean;
     reMaximize: boolean;

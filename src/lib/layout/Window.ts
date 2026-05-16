@@ -4,6 +4,7 @@ class Window {
     public height: number;
     public readonly focusedState: Window.State;
     private skipArrange: boolean;
+    private readonly cursorCenterOnFocusDelayer: Delayer;
 
     constructor(client: ClientWrapper, column: Column) {
         this.client = client;
@@ -19,6 +20,11 @@ class Window {
         };
 
         this.skipArrange = this.client.kwinClient.fullScreen || maximizedMode !== MaximizedMode.Unmaximized;
+        this.cursorCenterOnFocusDelayer = new Delayer(40, () => {
+            if (this.column.grid.config.cursorCenterOnFocus && Workspace.activeWindow === this.client.kwinClient) {
+                moveCursorToFocus.call();
+            }
+        });
         this.column = column;
         column.onWindowAdded(this, true);
     }
@@ -65,6 +71,10 @@ class Window {
         if (!this.isFocused()) {
             // in some situations focus assignment just doesn't work, let's do it later
             this.column.grid.focusPasser.request(kwinClient);
+        }
+        if (this.column.grid.config.cursorCenterOnFocus && Workspace.activeWindow !== null) {
+            // Focus can settle asynchronously; retry shortly after to improve reliability.
+            this.cursorCenterOnFocusDelayer.run();
         }
     }
 
@@ -128,6 +138,7 @@ class Window {
     }
 
     public destroy(passFocus: FocusPassing.Type) {
+        this.cursorCenterOnFocusDelayer.destroy();
         this.column.onWindowRemoved(this, passFocus);
     }
 }

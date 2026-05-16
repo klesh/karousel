@@ -130,6 +130,11 @@ const configDef = [
         default: false,
     },
     {
+        name: "cursorCenterOnFocus",
+        type: "Bool",
+        default: false,
+    },
+    {
         name: "stackColumnsByDefault",
         type: "Bool",
         default: false,

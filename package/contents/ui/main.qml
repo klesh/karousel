@@ -70,4 +70,13 @@ Item {
         method: "invokeShortcut"
         arguments: ["MoveMouseToFocus"]
     }
+
+    DBusCall {
+        id: moveCursorToCenter
+
+        service: "org.kde.kglobalaccel"
+        path: "/component/kwin"
+        method: "invokeShortcut"
+        arguments: ["MoveMouseToCenter"]
+    }
 }

@@ -6,11 +6,13 @@ class World {
     private readonly shortcutActions: ShortcutAction[];
     private readonly screenResizedDelayer: Delayer;
     private readonly cursorFollowsFocus: boolean;
+    private readonly cursorCenterOnFocus: boolean;
 
     constructor(config: Config) {
         const focusPasser = new FocusPassing.Passer();
         this.workspaceSignalManager = initWorkspaceSignalHandlers(this, focusPasser);
         this.cursorFollowsFocus = config.cursorFollowsFocus;
+        this.cursorCenterOnFocus = config.cursorCenterOnFocus;
 
         let presetWidths = {
             next: (currentWidth: number, minWidth: number, maxWidth: number) => currentWidth,
@@ -62,6 +64,7 @@ class World {
             tiledKeepBelow: config.tiledKeepBelow,
             maximizedKeepAbove: config.floatingKeepAbove,
             untileOnDrag: config.untileOnDrag,
+            cursorCenterOnFocus: config.cursorCenterOnFocus,
         };
 
         this.desktopManager = new DesktopManager(

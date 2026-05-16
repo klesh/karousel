@@ -6,6 +6,7 @@ let notificationInvalidTiledDesktops: Notification;
 let notificationInvalidWindowRules: Notification;
 let notificationInvalidPresetWidths: Notification;
 let moveCursorToFocus: DBusCall;
+let moveCursorToCenter: DBusCall;
 
 let screen: MockQmlRect;
 let tilingArea: MockQmlRect;
@@ -37,6 +38,14 @@ function init(config: Config) {
             const frame = (Workspace.activeWindow! as MockKwinClient).getActualFrameGeometry();
             workspaceMock.cursorPos.x = Math.floor(frame.x + frame.width/2);
             workspaceMock.cursorPos.y = Math.floor(frame.y + frame.height/2);
+        },
+    };
+    moveCursorToCenter = {
+        __brand: "QmlObject",
+        call: () => {
+            const activeScreen = Workspace.activeScreen;
+            workspaceMock.cursorPos.x = Math.floor(activeScreen.geometry.x + activeScreen.geometry.width / 2);
+            workspaceMock.cursorPos.y = Math.floor(activeScreen.geometry.y + activeScreen.geometry.height / 2);
         },
     };
 

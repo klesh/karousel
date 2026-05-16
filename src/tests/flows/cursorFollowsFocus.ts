@@ -80,3 +80,26 @@ tests.register("Cursor follows focus only on matched desktops", 1, () => {
     Assert.assert(pointEquals(Workspace.cursorPos, initialCursorPos),
         { message: "Cursor should NOT move even for tiled window when current desktop is not matched" });
 });
+
+tests.register("Cursor centers on focus when enabled", 1, () => {
+    const config = getDefaultConfig();
+    config.cursorCenterOnFocus = true;
+    const { workspaceMock, qtMock } = init(config);
+
+    const [client1] = workspaceMock.createClients(1);
+    const frame = client1.getActualFrameGeometry();
+
+    // Keep cursor inside the focused window, but not at center.
+    const initialCursorPos = new MockQmlPoint(frame.x + 5, frame.y + 5);
+    Assert.assert(rectContainsPoint(frame, initialCursorPos), { message: "invalid test setup" });
+    workspaceMock.cursorPos = initialCursorPos.clone();
+
+    qtMock.fireShortcut("karousel-focus-1");
+
+    const expectedCenter = new MockQmlPoint(
+        Math.floor(frame.x + frame.width / 2),
+        Math.floor(frame.y + frame.height / 2),
+    );
+    Assert.assert(pointEquals(Workspace.cursorPos, expectedCenter),
+        { message: "Cursor should move to the center when cursorCenterOnFocus is enabled" });
+});
