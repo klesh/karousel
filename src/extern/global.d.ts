@@ -7,3 +7,5 @@ declare const notificationInvalidWindowRules: Notification;
 declare const notificationInvalidPresetWidths: Notification;
 declare const moveCursorToFocus: DBusCall;
 declare const moveCursorToCenter: DBusCall;
+declare const switchToNextScreen: DBusCall;
+declare const switchToPreviousScreen: DBusCall;

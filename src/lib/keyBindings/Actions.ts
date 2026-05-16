@@ -414,6 +414,113 @@ class Actions {
         dm.selectScreen(Workspace.activeScreen);
     };
 
+    public readonly switchMonitorWithFocus = (cm: ClientManager, dm: DesktopManager) => {
+        this.switchMonitorWithFocusDirection(dm, 1);
+    };
+
+    public readonly switchMonitorWithFocusPrevious = (cm: ClientManager, dm: DesktopManager) => {
+        this.switchMonitorWithFocusDirection(dm, -1);
+    };
+
+    public readonly columnMoveToNextScreen = (cm: ClientManager, dm: DesktopManager, window: Window, column: Column, oldGrid: Grid) => {
+        this.columnMoveToScreenDirection(dm, column, oldGrid, 1);
+    };
+
+    public readonly columnMoveToPreviousScreen = (cm: ClientManager, dm: DesktopManager, window: Window, column: Column, oldGrid: Grid) => {
+        this.columnMoveToScreenDirection(dm, column, oldGrid, -1);
+    };
+
+    private readonly ensureKwinActiveScreen = (targetScreen: Output, direction: number) => {
+        if (Workspace.activeScreen === targetScreen) {
+            return;
+        }
+        if (direction > 0) {
+            switchToNextScreen.call();
+        } else {
+            switchToPreviousScreen.call();
+        }
+    };
+
+    private readonly moveCursorToActiveScreenCenter = () => {
+        moveCursorToCenter.call();
+    };
+
+    private readonly columnMoveToScreenDirection = (dm: DesktopManager, column: Column, oldGrid: Grid, direction: number) => {
+        const screens = Workspace.screens;
+        if (screens.length <= 1) {
+            return;
+        }
+
+        const currentScreen = oldGrid.desktop.output;
+        const currentIndex = screens.indexOf(currentScreen);
+        if (currentIndex < 0) {
+            return;
+        }
+
+        const targetScreen = screens[(currentIndex + direction + screens.length) % screens.length];
+        const targetDesktop = dm.getDesktop(Workspace.currentActivity, oldGrid.desktop.kwinDesktop, targetScreen);
+        if (targetDesktop === undefined || targetDesktop.grid === oldGrid) {
+            return;
+        }
+
+        column.moveToGrid(targetDesktop.grid, targetDesktop.grid.getLastColumn());
+        targetDesktop.grid.desktop.scrollToColumn(column, true);
+        column.getWindowToFocus().focus();
+    };
+
+    private readonly switchMonitorWithFocusDirection = (dm: DesktopManager, direction: number) => {
+        // Get the next monitor in the list, cycling around
+        const screens = Workspace.screens;
+        if (screens.length <= 1) {
+            return; // Only one monitor
+        }
+
+        const currentScreen = Workspace.activeScreen;
+        const currentIndex = screens.indexOf(currentScreen);
+        const nextIndex = (currentIndex + direction + screens.length) % screens.length;
+        const nextScreen = screens[nextIndex];
+
+        const currentDesktop = Workspace.currentDesktop;
+        const currentActivity = Workspace.currentActivity;
+
+        // Try to get the desktop on the next monitor to check for last focused window
+        const targetDesktop = dm.getDesktop(currentActivity, currentDesktop, nextScreen);
+        if (targetDesktop !== undefined) {
+            const lastFocusedWindow = targetDesktop.grid.getLastFocusedWindow();
+            if (lastFocusedWindow !== null && !lastFocusedWindow.client.kwinClient.minimized) {
+                // Restore focus to the last focused window on this monitor
+                lastFocusedWindow.focus();
+                dm.selectScreen(nextScreen);
+                this.ensureKwinActiveScreen(nextScreen, direction);
+                this.moveCursorToActiveScreenCenter();
+                return;
+            }
+        }
+
+        // Fall back to finding any window on the next monitor
+        const windowsOnNextMonitor = Workspace.windows.filter(w => {
+            return w.output === nextScreen &&
+                   (w.desktops.length === 0 || w.desktops.includes(currentDesktop)) &&
+                   (w.activities.length === 0 || w.activities.includes(currentActivity)) &&
+                   w.normalWindow &&
+                   !w.minimized;
+        });
+
+        // If there are windows on the next monitor, focus the first one
+        if (windowsOnNextMonitor.length > 0) {
+            const windowToFocus = windowsOnNextMonitor[0];
+            Workspace.activeWindow = windowToFocus;
+            dm.selectScreen(nextScreen);
+            this.ensureKwinActiveScreen(nextScreen, direction);
+            this.moveCursorToActiveScreenCenter();
+        } else {
+            // No windows on next monitor, just switch to that monitor
+            dm.selectScreen(nextScreen);
+            this.ensureKwinActiveScreen(nextScreen, direction);
+            this.moveCursorToActiveScreenCenter();
+        }
+    };
+
     public readonly focus = (columnIndex: number, cm: ClientManager, dm: DesktopManager) => {
         const desktop = dm.getCurrentDesktop();
         if (desktop === undefined) {

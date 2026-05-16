@@ -184,7 +184,9 @@ class Column {
             window.height = windowHeight;
             remainingPixels -= windowHeight;
             remainingWindows--;
-            window.client.kwinClient.pinnedOutput = this.grid.desktop.output; // incase column was moved to another screen
+            // incase column was moved to another screen 
+            this.setWidth(this.width, false);
+            window.client.kwinClient.pinnedOutput = this.grid.desktop.output;
         }
         // TODO: respect min height
 

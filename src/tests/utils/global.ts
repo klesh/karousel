@@ -7,6 +7,8 @@ let notificationInvalidWindowRules: Notification;
 let notificationInvalidPresetWidths: Notification;
 let moveCursorToFocus: DBusCall;
 let moveCursorToCenter: DBusCall;
+let switchToNextScreen: DBusCall;
+let switchToPreviousScreen: DBusCall;
 
 let screen: MockQmlRect;
 let tilingArea: MockQmlRect;
@@ -46,6 +48,30 @@ function init(config: Config) {
             const activeScreen = Workspace.activeScreen;
             workspaceMock.cursorPos.x = Math.floor(activeScreen.geometry.x + activeScreen.geometry.width / 2);
             workspaceMock.cursorPos.y = Math.floor(activeScreen.geometry.y + activeScreen.geometry.height / 2);
+        },
+    };
+    switchToNextScreen = {
+        __brand: "QmlObject",
+        call: () => {
+            const screens = Workspace.screens;
+            if (screens.length <= 1) {
+                return;
+            }
+            const currentIndex = screens.indexOf(Workspace.activeScreen);
+            const nextIndex = (currentIndex + 1) % screens.length;
+            workspaceMock.activeScreen = screens[nextIndex];
+        },
+    };
+    switchToPreviousScreen = {
+        __brand: "QmlObject",
+        call: () => {
+            const screens = Workspace.screens;
+            if (screens.length <= 1) {
+                return;
+            }
+            const currentIndex = screens.indexOf(Workspace.activeScreen);
+            const previousIndex = (currentIndex - 1 + screens.length) % screens.length;
+            workspaceMock.activeScreen = screens[previousIndex];
         },
     };
 

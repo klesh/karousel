@@ -236,6 +236,30 @@ function getKeyBindings(world: World, actions: Actions): KeyBinding[] {
             defaultKeySequence: "Meta+Ctrl+Return",
             action: () => world.do(actions.screenSwitch),
         },
+        {
+            name: "switch-monitor-with-focus",
+            description: "Switch to next monitor and focus window if available",
+            defaultKeySequence: "Meta+Ctrl+Right",
+            action: () => world.do(actions.switchMonitorWithFocus),
+        },
+        {
+            name: "switch-monitor-with-focus-previous",
+            description: "Switch to previous monitor and focus window if available",
+            defaultKeySequence: "Meta+Ctrl+Left",
+            action: () => world.do(actions.switchMonitorWithFocusPrevious),
+        },
+        {
+            name: "column-move-to-next-screen",
+            description: "Move active column to next monitor",
+            defaultKeySequence: "Meta+Ctrl+Shift+Right",
+            action: () => world.doIfTiledFocused(actions.columnMoveToNextScreen),
+        },
+        {
+            name: "column-move-to-previous-screen",
+            description: "Move active column to previous monitor",
+            defaultKeySequence: "Meta+Ctrl+Shift+Left",
+            action: () => world.doIfTiledFocused(actions.columnMoveToPreviousScreen),
+        },
     ];
 }
 

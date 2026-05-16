@@ -71,6 +71,10 @@ Here's the default ones:
 | Meta+Alt+Home            | Scroll to start                                                                                                                |
 | Meta+Alt+End             | Scroll to end                                                                                                                  |
 | Meta+Ctrl+Return         | Move Karousel grid to the current screen                                                                                       |
+| Meta+Ctrl+Right          | Switch to next monitor and focus window if available                                                                           |
+| Meta+Ctrl+Left           | Switch to previous monitor and focus window if available                                                                       |
+| Meta+Ctrl+Shift+Right    | Move active column to next monitor                                                                                             |
+| Meta+Ctrl+Shift+Left     | Move active column to previous monitor                                                                                         |
 | Meta+[N]                 | Move focus to column N (Clashes with default KDE shortcuts, may require manual remapping)                                      |
 | Meta+Shift+[N]           | Move window to column N (Requires manual remapping according to your keyboard layout, e.g. Meta+Shift+1 -> Meta+!)             |
 | Meta+Ctrl+Shift+[N]      | Move column to position N (Requires manual remapping according to your keyboard layout, e.g. Meta+Ctrl+Shift+1 -> Meta+Ctrl+!) |

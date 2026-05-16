@@ -79,4 +79,22 @@ Item {
         method: "invokeShortcut"
         arguments: ["MoveMouseToCenter"]
     }
+
+    DBusCall {
+        id: switchToNextScreen
+
+        service: "org.kde.kglobalaccel"
+        path: "/component/kwin"
+        method: "invokeShortcut"
+        arguments: ["Switch to Next Screen"]
+    }
+
+    DBusCall {
+        id: switchToPreviousScreen
+
+        service: "org.kde.kglobalaccel"
+        path: "/component/kwin"
+        method: "invokeShortcut"
+        arguments: ["Switch to Previous Screen"]
+    }
 }
